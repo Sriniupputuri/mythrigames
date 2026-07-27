@@ -1,0 +1,72 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+
+interface Props {
+  isOpen: boolean;
+  title: string;
+  message: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  loading?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+export default function ConfirmDialog({
+  isOpen,
+  title,
+  message,
+  confirmLabel = "Delete",
+  cancelLabel = "Cancel",
+  loading = false,
+  onConfirm,
+  onCancel,
+}: Props) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
+
+  if (!mounted || !isOpen) return null;
+
+  const modal = (
+    <div
+      className="fixed inset-0 z-[110] flex items-center justify-center p-4"
+      style={{ background: "rgba(0,0,0,0.7)" }}
+      onClick={(e) => e.target === e.currentTarget && onCancel()}
+    >
+      <div
+        className="w-full max-w-sm rounded-2xl p-6"
+        style={{ background: "#150900", border: "1px solid rgba(249,115,22,0.3)" }}
+      >
+        <h2 className="text-lg font-extrabold mb-2" style={{ color: "#fff7ed" }}>{title}</h2>
+        <p className="text-sm mb-6" style={{ color: "rgba(255,247,237,0.65)" }}>{message}</p>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={loading}
+            className="flex-1 py-2.5 rounded-xl text-sm font-bold cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+            style={{ background: "rgba(255,255,255,0.08)", color: "#fff7ed" }}
+          >
+            {cancelLabel}
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={loading}
+            className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white cursor-pointer disabled:cursor-not-allowed"
+            style={{
+              background: loading ? "#7a3300" : "linear-gradient(135deg,#f97316,#ea580c)",
+              opacity: loading ? 0.7 : 1,
+            }}
+          >
+            {loading ? "Deleting..." : confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return createPortal(modal, document.body);
+}

@@ -1,0 +1,173 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Icon } from "@iconify/react";
+import { api } from "@/lib/api";
+import { Category } from "@/types";
+
+export interface CategoryFilter {
+  type: "category" | "tag";
+  value: string;
+}
+
+interface CategoryItem {
+  icon: string;
+  label: string;
+  filter: CategoryFilter | null; // null = clear / show all
+}
+
+interface Props {
+  onSelect: (filter: CategoryFilter | null, label: string) => void;
+  activeLabel?: string;
+}
+
+// Fallback data — used if the categories API is unreachable or hasn't been seeded yet.
+// Managed for real via the admin panel's Categories page.
+const FALLBACK_FEATURED: CategoryItem[] = [
+  { icon: "fluent-emoji:racing-car",         label: "Car Games",        filter: { type: "category", value: "Racing" } },
+  { icon: "fluent-emoji:pistol",             label: "Shooting Games",   filter: { type: "category", value: "Shooting" } },
+  { icon: "fluent-emoji:puzzle-piece",       label: "Puzzle Games",     filter: { type: "category", value: "Puzzle" } },
+  { icon: "fluent-emoji:boom",               label: "Action Games",     filter: { type: "category", value: "Action" } },
+  { icon: "fluent-emoji:world-map",          label: "Adventure Games",  filter: { type: "category", value: "Adventure" } },
+  { icon: "fluent-emoji:soccer-ball",        label: "Sports Games",     filter: { type: "category", value: "Sports" } },
+];
+
+const FALLBACK_REGULAR: CategoryItem[] = [
+  { icon: "fluent-emoji:boxing-glove",       label: "Fighting Games",   filter: { type: "tag",      value: "fighting" } },
+  { icon: "fluent-emoji:joystick",           label: "Arcade Games",     filter: { type: "category", value: "Arcade" } },
+  { icon: "fluent-emoji:game-die",           label: "Strategy Games",   filter: { type: "category", value: "Strategy" } },
+  { icon: "fluent-emoji:zombie",             label: "Zombie Games",     filter: { type: "tag",      value: "zombie" } },
+  { icon: "fluent-emoji:ninja",              label: "Stickman Games",   filter: { type: "tag",      value: "stickman" } },
+  { icon: "fluent-emoji:people-hugging",     label: "2 Player Games",   filter: { type: "tag",      value: "1v1" } },
+  { icon: "fluent-emoji:chequered-flag",     label: "Racing Games",     filter: { type: "category", value: "Racing" } },
+  { icon: "fluent-emoji:dress",              label: "Dress Up Games",   filter: { type: "tag",      value: "dress" } },
+  { icon: "fluent-emoji:military-medal",     label: "War Games",        filter: { type: "tag",      value: "war" } },
+  { icon: "fluent-emoji:shield",             label: "Tank Games",       filter: { type: "tag",      value: "tank" } },
+  { icon: "fluent-emoji:t-rex",              label: "Dinosaur Games",   filter: { type: "tag",      value: "dino" } },
+  { icon: "fluent-emoji:brain",              label: "Brain Games",      filter: { type: "tag",      value: "brain" } },
+  { icon: "fluent-emoji:person-running",     label: "Running Games",    filter: { type: "tag",      value: "runner" } },
+  { icon: "fluent-emoji:gem-stone",          label: "3D Games",         filter: { type: "tag",      value: "3d" } },
+  { icon: "fluent-emoji:busts-in-silhouette",label: "Multiplayer Games",filter: { type: "tag",      value: "multiplayer" } },
+  { icon: "fluent-emoji:trophy",             label: "Popular Games",    filter: { type: "tag",      value: "casual" } },
+  { icon: "fluent-emoji:soap",               label: "Bubble Games",     filter: { type: "tag",      value: "bubble" } },
+  { icon: "fluent-emoji:video-game",         label: "All Games",        filter: null },
+];
+
+function toItem(c: Category): CategoryItem {
+  return {
+    icon: c.icon,
+    label: c.label,
+    filter: c.filterType === "all" ? null : { type: c.filterType, value: c.filterValue },
+  };
+}
+
+function FeaturedCard({ item, active, onSelect }: {
+  item: CategoryItem;
+  active: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      onClick={onSelect}
+      className="flex flex-col items-center justify-end gap-2 rounded-2xl p-4 pt-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-xl w-full cursor-pointer"
+      style={{
+        background: active
+          ? "linear-gradient(160deg, rgba(249,115,22,0.25), rgba(234,88,12,0.15))"
+          : "rgba(255,255,255,0.85)",
+        border: active
+          ? "2px solid rgba(249,115,22,0.8)"
+          : "1px solid rgba(0,0,0,0.08)",
+        boxShadow: active ? "0 0 20px rgba(249,115,22,0.25)" : undefined,
+        minHeight: 140,
+      }}
+    >
+      <Icon icon={item.icon} width={80} height={80} />
+      <span
+        className="text-[11px] font-extrabold tracking-wider text-center leading-tight uppercase"
+        style={{ color: active ? "#ea580c" : "#1a0900" }}
+      >
+        {item.label}
+      </span>
+    </button>
+  );
+}
+
+function RegularCard({ item, active, onSelect }: {
+  item: CategoryItem;
+  active: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      onClick={onSelect}
+      className="flex items-center gap-3 rounded-xl px-3 py-3 h-full w-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg text-left cursor-pointer"
+      style={{
+        background: active
+          ? "linear-gradient(135deg, rgba(249,115,22,0.22), rgba(234,88,12,0.12))"
+          : "rgba(255,255,255,0.85)",
+        border: active
+          ? "2px solid rgba(249,115,22,0.8)"
+          : "1px solid rgba(0,0,0,0.08)",
+        boxShadow: active ? "0 0 16px rgba(249,115,22,0.2)" : undefined,
+      }}
+    >
+      <div className="shrink-0">
+        <Icon icon={item.icon} width={52} height={52} />
+      </div>
+      <span
+        className="text-[11px] font-extrabold tracking-wider leading-tight uppercase"
+        style={{ color: active ? "#ea580c" : "#1a0900" }}
+      >
+        {item.label}
+      </span>
+    </button>
+  );
+}
+
+export default function CategorySection({ onSelect, activeLabel = "" }: Props) {
+  const [featured, setFeatured] = useState<CategoryItem[]>(FALLBACK_FEATURED);
+  const [regular, setRegular] = useState<CategoryItem[]>(FALLBACK_REGULAR);
+
+  useEffect(() => {
+    api
+      .getCategories()
+      .then((categories) => {
+        if (categories.length === 0) return; // keep fallback until the admin adds some
+        setFeatured(categories.filter((c) => c.section === "featured").map(toItem));
+        setRegular(categories.filter((c) => c.section === "regular").map(toItem));
+      })
+      .catch(() => {}); // keep fallback if the API is unreachable
+  }, []);
+
+  return (
+    <section className="w-full px-4 md:px-10 lg:px-16 xl:px-20 py-8">
+      <div className="max-w-screen-2xl mx-auto space-y-6">
+
+        {/* Featured row — large square cards */}
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+          {featured.map((item) => (
+            <FeaturedCard
+              key={item.label}
+              item={item}
+              active={activeLabel === item.label}
+              onSelect={() => onSelect(item.filter, item.label)}
+            />
+          ))}
+        </div>
+
+        {/* Regular grid — horizontal cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {regular.map((item) => (
+            <RegularCard
+              key={item.label}
+              item={item}
+              active={activeLabel === item.label}
+              onSelect={() => onSelect(item.filter, item.label)}
+            />
+          ))}
+        </div>
+
+      </div>
+    </section>
+  );
+}

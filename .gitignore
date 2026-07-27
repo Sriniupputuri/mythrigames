@@ -1,0 +1,7 @@
+# misc
+.DS_Store
+Thumbs.db
+
+# Claude Code local (per-developer) settings — not shared
+.claude/settings.local.json
+.claude/scheduled_tasks.lock

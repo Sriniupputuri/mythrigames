@@ -1,0 +1,67 @@
+import mongoose, { Document, Schema } from "mongoose";
+import bcrypt from "bcryptjs";
+
+export interface IPlayHistoryEntry {
+  game: mongoose.Types.ObjectId;
+  playedAt: Date;
+  count: number;
+}
+
+export interface IUser extends Document {
+  username: string;
+  email: string;
+  password?: string;
+  googleId?: string;
+  facebookId?: string;
+  discordId?: string;
+  role: "user" | "admin";
+  favorites: mongoose.Types.ObjectId[];
+  playHistory: IPlayHistoryEntry[];
+  comparePassword(candidate: string): Promise<boolean>;
+}
+
+const UserSchema = new Schema<IUser>(
+  {
+    username:  { type: String, required: true, unique: true, trim: true, minlength: 3, maxlength: 20 },
+    email:     { type: String, required: true, unique: true, lowercase: true, trim: true },
+    // Optional because Google/Facebook/Discord-authenticated accounts have no local password
+    password:  { type: String, required: function (this: IUser) { return !this.googleId && !this.facebookId && !this.discordId; }, minlength: 6 },
+    googleId:  { type: String, unique: true, sparse: true },
+    facebookId:{ type: String, unique: true, sparse: true },
+    discordId: { type: String, unique: true, sparse: true },
+    role:      { type: String, enum: ["user", "admin"], default: "user" },
+    favorites: [{ type: Schema.Types.ObjectId, ref: "Game" }],
+    playHistory: [
+      {
+        game:     { type: Schema.Types.ObjectId, ref: "Game", required: true },
+        playedAt: { type: Date, default: Date.now },
+        count:    { type: Number, default: 1 },
+      },
+    ],
+  },
+  {
+    timestamps: true,
+    versionKey: false,
+    toJSON: {
+      virtuals: true,
+      transform: (_, ret: Record<string, unknown>) => {
+        ret.id = ret._id;
+        ret.password = undefined;
+        return ret;
+      },
+    },
+  }
+);
+
+UserSchema.pre("save", async function (next) {
+  if (!this.password || !this.isModified("password")) return next();
+  this.password = await bcrypt.hash(this.password, 12);
+  next();
+});
+
+UserSchema.methods.comparePassword = function (candidate: string): Promise<boolean> {
+  if (!this.password) return Promise.resolve(false);
+  return bcrypt.compare(candidate, this.password);
+};
+
+export default mongoose.model<IUser>("User", UserSchema);

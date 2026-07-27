@@ -1,0 +1,37 @@
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/contexts/AuthContext";
+import AuthCard from "@/components/AuthCard";
+import ExitButton from "@/components/ExitButton";
+import Footer from "@/components/Footer";
+
+export default function LoginPage() {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && user) router.replace("/profile");
+  }, [loading, user, router]);
+
+  return (
+    <div className="poki-bg relative flex flex-col min-h-screen">
+      <ExitButton />
+      <div className="relative z-10 flex flex-col flex-1">
+        <main className="flex-1 max-w-screen-xl mx-auto w-full px-4 md:px-10 lg:px-16 xl:px-20 pt-28 pb-16 flex items-center justify-center">
+          {loading || user ? (
+            <div
+              className="w-10 h-10 rounded-full border-4 animate-spin"
+              style={{ borderColor: "rgba(0,0,0,0.08)", borderTopColor: "#f97316" }}
+            />
+          ) : (
+            <AuthCard />
+          )}
+        </main>
+
+        <Footer />
+      </div>
+    </div>
+  );
+}

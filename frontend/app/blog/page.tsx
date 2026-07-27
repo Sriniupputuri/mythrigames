@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import Footer from "@/components/Footer";
+import ExitButton from "@/components/ExitButton";
+
+export const metadata: Metadata = {
+  title: "Blog – Mythri Games",
+  description: "News, updates, and stories from the Mythri Games team.",
+};
+
+export default function BlogPage() {
+  return (
+    <div className="poki-bg relative flex flex-col min-h-screen">
+      <ExitButton />
+      <div className="relative z-10 flex flex-col flex-1">
+        <main className="flex-1 max-w-screen-md mx-auto w-full px-4 md:px-10 lg:px-16 xl:px-20 pt-28 pb-16 flex flex-col items-center text-center">
+          <div
+            className="rounded-2xl p-8 w-full"
+            style={{ background: "rgba(255,255,255,0.88)", boxShadow: "0 4px 24px rgba(0,0,0,0.08)" }}
+          >
+            <p className="text-sm font-bold mb-2" style={{ color: "#f97316" }}>
+              Blog
+            </p>
+            <p className="font-extrabold text-2xl mb-3" style={{ color: "#1a0900" }}>
+              Coming soon
+            </p>
+            <p className="text-sm font-medium mb-6" style={{ color: "rgba(26,9,0,0.7)" }}>
+              We&apos;re working on news, updates, and stories from the Mythri Games team.
+              Want to be notified when it launches?
+            </p>
+            <a
+              href="mailto:hello@mythri.games?subject=Blog updates"
+              className="text-sm font-bold hover:underline"
+              style={{ color: "#f97316" }}
+            >
+              hello@mythri.games
+            </a>
+          </div>
+        </main>
+
+        <Footer />
+      </div>
+    </div>
+  );
+}

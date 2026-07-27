@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+:root {
+  --orange-50:  #fff7ed;
+  --orange-100: #ffedd5;
+  --orange-300: #fdba74;
+  --orange-400: #fb923c;
+  --orange-500: #f97316;
+  --orange-600: #ea580c;
+  --orange-700: #c2410c;
+  --orange-800: #9a3412;
+  --amber-400:  #fbbf24;
+  --amber-500:  #f59e0b;
+  --dark-bg:    #0c0500;
+  --dark-card:  #1a0900;
+  --dark-border:#2d1600;
+  --text-primary: #fff7ed;
+  --text-secondary: #fed7aa;
+  --text-muted: #fb923c;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background-color: #fff8f4;
+  color: var(--text-primary);
+  font-family: var(--font-nunito, "Nunito"), system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+/* ─── Orange-themed scrollbar ─── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--orange-700); }
+::-webkit-scrollbar-thumb { background: var(--orange-300); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #fff; }
+
+/* ─── Admin dialog scroll body ─── */
+.modal-scroll {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--orange-400) transparent;
+}
+.modal-scroll::-webkit-scrollbar { width: 5px; }
+.modal-scroll::-webkit-scrollbar-track { background: transparent; }
+.modal-scroll::-webkit-scrollbar-thumb { background: var(--orange-400); border-radius: 3px; }
+.modal-scroll::-webkit-scrollbar-thumb:hover { background: var(--orange-300); }
+
+/* ─── Gradient text (white → amber → orange) ─── */
+.gradient-text {
+  background: linear-gradient(135deg, #fff 0%, #fbbf24 60%, #f97316 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ═══════════════════════════════════════════════════
+   ANIMATED BACKGROUND SYSTEM
+   ═══════════════════════════════════════════════════ */
+
+/* Animated gradient base — very light warm cream, barely-there color shift */
+.bg-anim-base {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    145deg,
+    #fff8f4 0%,
+    #fef3ea 25%,
+    #fff5ee 50%,
+    #fef0e6 75%,
+    #fff8f4 100%
+  );
+  background-size: 300% 300%;
+  animation: gradientFlow 20s ease-in-out infinite;
+}
+
+@keyframes gradientFlow {
+  0%   { background-position: 0% 0%; }
+  20%  { background-position: 80% 20%; }
+  40%  { background-position: 100% 60%; }
+  60%  { background-position: 20% 100%; }
+  80%  { background-position: 60% 40%; }
+  100% { background-position: 0% 0%; }
+}
+
+/* Wrapper — positioned by JS for parallax, no visual styles */
+.blob-wrap {
+  position: absolute;
+  will-change: transform;
+}
+
+/* Inner blob — drifts with CSS keyframe, separate from parallax transform */
+.blob-inner {
+  border-radius: 50%;
+  animation: blobDrift ease-in-out infinite;
+  will-change: transform;
+  filter: blur(60px);
+}
+
+@keyframes blobDrift {
+  0%   { transform: translate(0px,  0px) scale(1);    }
+  15%  { transform: translate(45px,-35px) scale(1.07); }
+  30%  { transform: translate(-20px,55px) scale(0.93); }
+  50%  { transform: translate(60px, 25px) scale(1.05); }
+  65%  { transform: translate(-45px,-10px) scale(0.97); }
+  80%  { transform: translate(30px,-50px) scale(1.09); }
+  100% { transform: translate(0px,  0px) scale(1);    }
+}
+
+/* ─── Fixed logo card — portalled to body, aligns with grid left edge ─── */
+.logo-fixed-pos {
+  position: fixed;
+  top: 20px;
+  /* Matches max-w-screen-2xl (1536px) mx-auto px-4 left edge */
+  left: max(16px, calc(50vw - 752px));
+  z-index: 50;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+/* ─── Game grid — responsive columns + gap ─── */
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+  grid-auto-flow: dense;
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .game-grid {
+    grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+    gap: 10px;
+  }
+}
+@media (min-width: 1024px) {
+  .game-grid {
+    grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+    gap: 12px;
+  }
+}
+@media (min-width: 1280px) {
+  .game-grid {
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    gap: 12px;
+  }
+}
+
+/* ─── Page wrapper (transparent — background provided by fixed AnimatedBackground) ─── */
+.poki-bg {
+  position: relative;
+  min-height: 100vh;
+}
+
+/* ─── Navbar glass ─── */
+.nav-glass {
+  background: rgba(12, 5, 0, 0.80);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* ─── Card hover ring ─── */
+.card-ring:hover {
+  box-shadow: 0 0 0 3px #f97316, 0 8px 32px rgba(0,0,0,0.45);
+}
+
+/* ─── iFrame game player ─── */
+.game-iframe { width: 100%; height: 100%; border: none; display: block; }
+
+/* ─── Category pill ─── */
+.cat-pill { transition: all 0.18s ease; white-space: nowrap; }
+.cat-pill:hover { transform: translateY(-1px); }
+
+/* ─── Button ─── */
+.btn-orange {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: white;
+  transition: all 0.2s ease;
+}
+.btn-orange:hover {
+  background: linear-gradient(135deg, #fb923c, #f97316);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(249,115,22,0.5);
+}
