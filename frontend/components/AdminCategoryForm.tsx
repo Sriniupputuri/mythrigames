@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { api } from "@/lib/api";
+import ThemedSelect from "@/components/ThemedSelect";
 import { Category } from "@/types";
 
 interface Props {
@@ -23,9 +24,9 @@ const emptyForm = {
 };
 
 const inputStyle = {
-  background: "rgba(255,255,255,0.08)",
-  border: "1px solid rgba(255,255,255,0.15)",
-  color: "#fff",
+  background: "var(--p-field)",
+  border: "1px solid var(--p-input-border)",
+  color: "var(--p-input-text)",
 } as const;
 
 export default function AdminCategoryForm({ isOpen, onClose, onSaved, editing }: Props) {
@@ -97,21 +98,21 @@ export default function AdminCategoryForm({ isOpen, onClose, onSaved, editing }:
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className="w-full max-w-lg rounded-2xl relative flex flex-col"
+        className="panel-card w-full max-w-lg rounded-2xl relative flex flex-col"
         style={{
-          background: "#150900",
+          background: "var(--p-modal)",
           border: "1px solid rgba(249,115,22,0.3)",
           maxHeight: "min(600px, 85vh)",
         }}
       >
         <div className="flex items-center justify-between px-6 pt-6 pb-4 shrink-0">
-          <h2 className="text-lg font-extrabold" style={{ color: "#fff7ed" }}>
+          <h2 className="text-lg font-extrabold" style={{ color: "var(--p-text)" }}>
             {editing ? "Edit Category" : "Add Category"}
           </h2>
           <button
             onClick={onClose}
             className="p-1 rounded-lg transition-opacity hover:opacity-60 cursor-pointer"
-            style={{ color: "#64748b" }}
+            style={{ color: "var(--p-faint)" }}
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -137,7 +138,7 @@ export default function AdminCategoryForm({ isOpen, onClose, onSaved, editing }:
               {form.icon ? (
                 <Icon icon={form.icon} width={28} height={28} />
               ) : (
-                <span className="text-xs" style={{ color: "rgba(255,255,255,0.3)" }}>?</span>
+                <span className="text-xs" style={{ color: "var(--p-text-4)" }}>?</span>
               )}
             </div>
             <input
@@ -149,7 +150,7 @@ export default function AdminCategoryForm({ isOpen, onClose, onSaved, editing }:
               style={inputStyle}
             />
           </div>
-          <p className="text-xs -mt-1.5" style={{ color: "rgba(255,247,237,0.4)" }}>
+          <p className="text-xs -mt-1.5" style={{ color: "var(--p-text-4)" }}>
             Browse icon names at{" "}
             <a
               href="https://icon-sets.iconify.design/fluent-emoji/"
@@ -162,16 +163,15 @@ export default function AdminCategoryForm({ isOpen, onClose, onSaved, editing }:
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <select
+            <ThemedSelect
               value={form.filterType}
-              onChange={(e) => set("filterType", e.target.value as Category["filterType"])}
-              className="w-full px-4 py-2.5 rounded-xl text-sm outline-none"
-              style={inputStyle}
-            >
-              <option value="category" style={{ color: "#000" }}>Category</option>
-              <option value="tag" style={{ color: "#000" }}>Tag</option>
-              <option value="all" style={{ color: "#000" }}>All games</option>
-            </select>
+              onChange={(v) => set("filterType", v as Category["filterType"])}
+              options={[
+                { value: "category", label: "Category" },
+                { value: "tag", label: "Tag" },
+                { value: "all", label: "All games" },
+              ]}
+            />
             <input
               placeholder={
                 form.filterType === "category" ? "e.g. Racing" : form.filterType === "tag" ? "e.g. zombie" : "—"
@@ -183,20 +183,19 @@ export default function AdminCategoryForm({ isOpen, onClose, onSaved, editing }:
               style={inputStyle}
             />
           </div>
-          <p className="text-xs -mt-1.5" style={{ color: "rgba(255,247,237,0.4)" }}>
+          <p className="text-xs -mt-1.5" style={{ color: "var(--p-text-4)" }}>
             &quot;Category&quot; must match a game&apos;s Category field exactly; &quot;Tag&quot; matches any of a game&apos;s tags.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <select
+            <ThemedSelect
               value={form.section}
-              onChange={(e) => set("section", e.target.value as Category["section"])}
-              className="w-full px-4 py-2.5 rounded-xl text-sm outline-none"
-              style={inputStyle}
-            >
-              <option value="featured" style={{ color: "#000" }}>Featured (large cards)</option>
-              <option value="regular" style={{ color: "#000" }}>Regular (small cards)</option>
-            </select>
+              onChange={(v) => set("section", v as Category["section"])}
+              options={[
+                { value: "featured", label: "Featured (large cards)" },
+                { value: "regular", label: "Regular (small cards)" },
+              ]}
+            />
             <input
               type="number"
               placeholder="Sort order"
@@ -208,7 +207,7 @@ export default function AdminCategoryForm({ isOpen, onClose, onSaved, editing }:
           </div>
 
           {error && (
-            <p className="text-sm text-center" style={{ color: "#f87171" }}>{error}</p>
+            <p className="text-sm text-center" style={{ color: "var(--p-red)" }}>{error}</p>
           )}
 
           <button

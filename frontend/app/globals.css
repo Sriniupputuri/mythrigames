@@ -19,6 +19,93 @@
   --text-muted: #fb923c;
 }
 
+/* ─── Admin panel & developer portal theme ───
+   Same look as the public portal: light cream pages with white cards and
+   dark-brown text (default), and dark brown chrome like the portal navbar
+   (anything inside .panel-dark, e.g. the admin sidebar). Components use these
+   variables, so one component renders correctly in either area. Portaled
+   menus/modals render in <body>, so they get the light values. */
+:root {
+  --p-bg: transparent;                       /* lets the portal's animated background show */
+  --p-text: #1a0900;
+  --p-text-2: rgba(26, 9, 0, 0.78);
+  --p-text-3: rgba(26, 9, 0, 0.58);
+  --p-text-4: rgba(26, 9, 0, 0.42);
+  --p-faint: #78716c;
+  --p-card: rgba(255, 255, 255, 0.88);
+  --p-card-border: rgba(26, 9, 0, 0.08);
+  --p-card-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  --p-subtle: rgba(26, 9, 0, 0.04);
+  --p-subtle-2: rgba(26, 9, 0, 0.09);
+  --p-field: rgba(255, 255, 255, 0.95);
+  --p-input-border: rgba(26, 9, 0, 0.15);
+  --p-input-text: #1a0900;
+  --p-modal: #5f4236;
+  --p-menu: #4e3428;
+  --p-green: #16a34a;
+  --p-amber: #d97706;
+  --p-blue: #2563eb;
+  --p-purple: #9333ea;
+  --p-red: #dc2626;
+  --p-orange: #ea580c;
+}
+
+.panel-dark {
+  --p-bg: rgba(12, 5, 0, 0.88);              /* same as the portal footer */
+  --p-text: #fff7ed;
+  --p-text-2: rgba(255, 247, 237, 0.78);
+  --p-text-3: rgba(255, 247, 237, 0.6);
+  --p-text-4: rgba(255, 247, 237, 0.42);
+  --p-faint: #94a3b8;
+  --p-card: rgba(255, 255, 255, 0.06);
+  --p-card-border: rgba(255, 255, 255, 0.09);
+  --p-card-shadow: none;
+  --p-subtle: rgba(255, 255, 255, 0.05);
+  --p-subtle-2: rgba(255, 255, 255, 0.1);
+  --p-field: rgba(255, 255, 255, 0.08);
+  --p-input-border: rgba(255, 255, 255, 0.15);
+  --p-input-text: #ffffff;
+  --p-modal: #150900;
+  --p-menu: #1c0d02;
+  --p-green: #4ade80;
+  --p-amber: #fbbf24;
+  --p-blue: #60a5fa;
+  --p-purple: #c084fc;
+  --p-red: #f87171;
+  --p-orange: #fdba74;
+}
+
+/* Cards, popups and dropdown menus: the portal's "What is Mythri Games?" look —
+   dark brown on the cream page, light text inside, orange-tinted inner rows. */
+.panel-card {
+  --p-text: #fff7ed;
+  --p-text-2: rgba(255, 255, 255, 0.75);
+  --p-text-3: rgba(255, 255, 255, 0.55);
+  --p-text-4: rgba(255, 255, 255, 0.4);
+  --p-faint: rgba(255, 255, 255, 0.45);
+  --p-card: rgba(50, 18, 3, 0.72);           /* same as the portal's About section */
+  --p-card-border: rgba(255, 255, 255, 0.07);
+  --p-card-shadow: 0 4px 24px rgba(26, 9, 0, 0.12);
+  --p-subtle: rgba(249, 115, 22, 0.07);      /* inner rows: the About box's orange tint */
+  --p-subtle-2: rgba(255, 255, 255, 0.1);
+  --p-field: rgba(255, 255, 255, 0.08);
+  --p-input-border: rgba(255, 255, 255, 0.15);
+  --p-input-text: #ffffff;
+  --p-green: #4ade80;
+  --p-amber: #fbbf24;
+  --p-blue: #60a5fa;
+  --p-purple: #c084fc;
+  --p-red: #f87171;
+  --p-orange: #fdba74;
+}
+
+/* Dark chrome surfaces (admin sidebar, developer header): footer glass look */
+.panel-glass {
+  background: rgba(12, 5, 0, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
 * { box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }

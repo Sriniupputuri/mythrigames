@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { Game } from "@/types";
 import FavoriteButton from "@/components/FavoriteButton";
+import LikeDislikeButtons from "@/components/LikeDislikeButtons";
 
 interface GamePlayerProps {
   game: Game;
@@ -21,9 +22,6 @@ export default function GamePlayer({ game }: GamePlayerProps) {
   const progressRef = useRef(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const sizeMB = useRef(Math.floor(Math.random() * 6) + 3);
-
-  const likes    = Math.max(1, Math.round((game.plays ?? 0) * 0.008 / 1000));
-  const dislikes = Math.max(1, Math.round((game.plays ?? 0) * 0.0011 / 1000));
 
   // Sync fullscreen state with browser Escape key
   useEffect(() => {
@@ -276,24 +274,9 @@ export default function GamePlayer({ game }: GamePlayerProps) {
             <p className="hidden sm:block lg:hidden xl:block text-xs font-medium" style={{ color: "#64748b" }}>by Mythri Games Studio</p>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-3 lg:gap-1.5 xl:gap-3 shrink-0">
-            <button title="Like" className="flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer" style={{ color: "#64748b" }}
-              onMouseEnter={e => (e.currentTarget.style.color = "#3b82f6")}
-              onMouseLeave={e => (e.currentTarget.style.color = "#64748b")}>
-              <svg className="w-4 h-4 sm:w-5 sm:h-5 lg:w-4 lg:h-4 xl:w-5 xl:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                  d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
-              </svg>
-              <span className="text-[10px] sm:text-xs lg:text-[10px] xl:text-xs font-bold">{likes}K</span>
-            </button>
-            <button title="Dislike" className="flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer" style={{ color: "#64748b" }}
-              onMouseEnter={e => (e.currentTarget.style.color = "#ef4444")}
-              onMouseLeave={e => (e.currentTarget.style.color = "#64748b")}>
-              <svg className="w-4 h-4 sm:w-5 sm:h-5 lg:w-4 lg:h-4 xl:w-5 xl:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                  d="M10 14H5.236a2 2 0 01-1.789-2.894l3.5-7A2 2 0 018.736 3h4.018c.163 0 .326.02.485.06L17 4m-7 10v2a2 2 0 002 2h.095c.5 0 .905-.405.905-.905 0-.714.211-1.412.608-2.006L17 13V4m-7 10h2m5-10h2a2 2 0 012 2v6a2 2 0 01-2 2h-2.5" />
-              </svg>
-              <span className="text-[10px] sm:text-xs lg:text-[10px] xl:text-xs font-bold">{dislikes}K</span>
-            </button>
+            {game._id && (
+              <LikeDislikeButtons gameId={game._id} initialLikes={game.likes ?? 0} initialDislikes={game.dislikes ?? 0} />
+            )}
             <button title="Report" className="hidden sm:block lg:hidden xl:block transition-colors cursor-pointer" style={{ color: "#475569" }}
               onMouseEnter={e => (e.currentTarget.style.color = "#94a3b8")}
               onMouseLeave={e => (e.currentTarget.style.color = "#475569")}>

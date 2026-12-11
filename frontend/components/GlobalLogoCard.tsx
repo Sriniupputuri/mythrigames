@@ -15,6 +15,7 @@ export default function GlobalLogoCard() {
     pathname === "/" ||
     pathname.startsWith("/games/") ||
     pathname.startsWith("/admin") ||
+    pathname.startsWith("/developer/") || pathname === "/developer" ||
     pathname.startsWith("/auth/") ||
     NO_LOGO_CARD_PAGES.includes(pathname)
   )

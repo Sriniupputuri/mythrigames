@@ -1,11 +1,19 @@
 import { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
+import { GameZipError } from "../utils/gameZip";
+import { UploadError } from "../utils/uploads";
 
 const label = (field: string) => field.charAt(0).toUpperCase() + field.slice(1);
 
 // Must be registered last, after all routes — Express recognizes an error
 // middleware by its 4-argument signature.
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
+  // Expected, user-facing problems with an uploaded file
+  if (err instanceof UploadError || err instanceof GameZipError) {
+    res.status(400).json({ message: err.message });
+    return;
+  }
+
   if (err instanceof mongoose.Error.ValidationError) {
     const firstField = Object.keys(err.errors)[0];
     const fieldError = err.errors[firstField];

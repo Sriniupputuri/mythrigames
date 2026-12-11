@@ -34,3 +34,12 @@ export const adminOnly = (req: Request, res: Response, next: NextFunction): void
   }
   next();
 };
+
+// Developers submit games; admins can do everything a developer can.
+export const developerOnly = (req: Request, res: Response, next: NextFunction): void => {
+  if (req.user?.role !== "developer" && req.user?.role !== "admin") {
+    res.status(403).json({ message: "Developer account required" });
+    return;
+  }
+  next();
+};

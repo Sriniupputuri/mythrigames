@@ -111,7 +111,7 @@ export default function ProfilePage() {
                       color: user.role === "admin" ? "#b45309" : "#ea580c",
                     }}
                   >
-                    {user.role === "admin" ? "⚙️ Admin" : "🎮 Player"}
+                    {user.role === "admin" ? "⚙️ Admin" : user.role === "developer" ? "🛠️ Developer" : "🎮 Player"}
                   </span>
                   {profile?.createdAt && (
                     <span className="text-xs font-semibold" style={{ color: "rgba(26,9,0,0.45)" }}>
@@ -120,6 +120,14 @@ export default function ProfilePage() {
                   )}
                 </div>
               </div>
+              {user.role === "developer" && (
+                <Link href="/developer"
+                  className="ml-auto px-5 py-2.5 rounded-full text-sm font-bold text-white transition-all hover:-translate-y-0.5"
+                  style={{ background: "linear-gradient(135deg,#f97316,#ea580c)" }}
+                >
+                  Developer Portal →
+                </Link>
+              )}
               {user.role === "admin" && (
                 <Link href="/admin"
                   className="ml-auto px-5 py-2.5 rounded-full text-sm font-bold text-white transition-all hover:-translate-y-0.5"

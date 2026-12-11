@@ -1,10 +1,52 @@
 import { Router, Request, Response } from "express";
+import mongoose from "mongoose";
 import { body, validationResult } from "express-validator";
 import Game from "../models/Game";
+import User from "../models/User";
+import Submission from "../models/Submission";
 import { protect, adminOnly } from "../middleware/auth";
 import { asyncHandler } from "../middleware/asyncHandler";
+import { removeUploadedGame } from "../utils/gameZip";
 
 const router = Router();
+
+// Toggles req.user's like/dislike on a game, keeping the two mutually
+// exclusive (liking a previously-disliked game clears the dislike, and
+// vice versa) and keeping Game.likes/dislikes in sync with the toggle.
+async function toggleReaction(gameId: string, userId: string, action: "like" | "dislike") {
+  const game = await Game.findById(gameId);
+  if (!game) return null;
+  const user = await User.findById(userId);
+  if (!user) return null;
+
+  const target = action === "like" ? "likedGames" : "dislikedGames";
+  const opposite = action === "like" ? "dislikedGames" : "likedGames";
+
+  const isActive = user[target].some((id) => id.toString() === gameId);
+  const isOppositeActive = user[opposite].some((id) => id.toString() === gameId);
+
+  if (isActive) {
+    user[target] = user[target].filter((id) => id.toString() !== gameId);
+    game[action === "like" ? "likes" : "dislikes"] = Math.max(0, game[action === "like" ? "likes" : "dislikes"] - 1);
+  } else {
+    user[target].push(new mongoose.Types.ObjectId(gameId));
+    game[action === "like" ? "likes" : "dislikes"] += 1;
+    if (isOppositeActive) {
+      user[opposite] = user[opposite].filter((id) => id.toString() !== gameId);
+      game[action === "like" ? "dislikes" : "likes"] = Math.max(0, game[action === "like" ? "dislikes" : "likes"] - 1);
+    }
+  }
+
+  await user.save();
+  await game.save();
+
+  return {
+    likes: game.likes,
+    dislikes: game.dislikes,
+    liked: user.likedGames.some((id) => id.toString() === gameId),
+    disliked: user.dislikedGames.some((id) => id.toString() === gameId),
+  };
+}
 
 // GET /api/games
 router.get("/", asyncHandler(async (req: Request, res: Response): Promise<void> => {
@@ -26,6 +68,20 @@ router.get("/:slug", asyncHandler(async (req: Request, res: Response): Promise<v
   const game = await Game.findOne({ slug: req.params.slug });
   if (!game) { res.status(404).json({ message: "Game not found" }); return; }
   res.json(game);
+}));
+
+// POST /api/games/:id/like
+router.post("/:id/like", protect, asyncHandler(async (req: Request, res: Response): Promise<void> => {
+  const result = await toggleReaction(req.params.id, req.user!._id.toString(), "like");
+  if (!result) { res.status(404).json({ message: "Game not found" }); return; }
+  res.json(result);
+}));
+
+// POST /api/games/:id/dislike
+router.post("/:id/dislike", protect, asyncHandler(async (req: Request, res: Response): Promise<void> => {
+  const result = await toggleReaction(req.params.id, req.user!._id.toString(), "dislike");
+  if (!result) { res.status(404).json({ message: "Game not found" }); return; }
+  res.json(result);
 }));
 
 // POST /api/games — admin
@@ -53,8 +109,11 @@ router.post(
 
 // PUT /api/games/:id — admin
 router.put("/:id", protect, adminOnly, asyncHandler(async (req: Request, res: Response): Promise<void> => {
+  const before = await Game.findById(req.params.id).select("embedUrl");
   const game = await Game.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
   if (!game) { res.status(404).json({ message: "Game not found" }); return; }
+  // A replaced uploaded game leaves its old extracted folder behind; clean it up
+  if (before && before.embedUrl !== game.embedUrl) await removeUploadedGame(before.embedUrl);
   res.json(game);
 }));
 
@@ -62,6 +121,19 @@ router.put("/:id", protect, adminOnly, asyncHandler(async (req: Request, res: Re
 router.delete("/:id", protect, adminOnly, asyncHandler(async (req: Request, res: Response): Promise<void> => {
   const game = await Game.findByIdAndDelete(req.params.id);
   if (!game) { res.status(404).json({ message: "Game not found" }); return; }
+  await removeUploadedGame(game.embedUrl);
+  // A game published from a developer submission: detach it and send the submission back to draft
+  if (game.submission) {
+    const sub = await Submission.findById(game.submission);
+    if (sub) {
+      sub.game = undefined;
+      if (sub.build?.url === game.embedUrl) sub.build = undefined;
+      sub.status = "draft";
+      sub.history.push({ status: "draft", by: req.user!._id as never, note: "Published game removed by an admin", at: new Date() });
+      sub.messages.push({ author: undefined as never, authorName: "Mythri Games", authorRole: "system", text: "Your published game was removed from the portal by an admin.", createdAt: new Date() });
+      await sub.save();
+    }
+  }
   res.json({ message: "Game deleted" });
 }));
 

@@ -13,6 +13,12 @@ export interface Game {
   featured: boolean;
   plays: number;
   rating: number;
+  likes: number;
+  dislikes: number;
+  publisher: string;
+  mobileCompatibility: string[];
+  genders: string[];
+  ageGroups: string[];
   previewVideo?: string;
   instructions?: string;
   createdAt?: string;
@@ -26,8 +32,11 @@ export interface User {
   googleId?: string;
   facebookId?: string;
   discordId?: string;
-  role: "user" | "admin";
+  role: "user" | "developer" | "admin";
+  studioName?: string;
   favorites: string[];
+  likedGames: string[];
+  dislikedGames: string[];
   playHistory: Array<{
     game: Game | string;
     playedAt: string;
@@ -46,6 +55,16 @@ export interface AdminStats {
   totalUsers: number;
   totalCategories: number;
   totalPlays: number;
+  pendingSubmissions?: number;
+  totalLikes?: number;
+  totalDevelopers?: number;
+  newUsers7d?: number;
+  newGames7d?: number;
+  topGames?: Pick<Game, "_id" | "title" | "slug" | "thumbnail" | "plays" | "likes" | "category">[];
+  playsByCategory?: { category: string; plays: number; games: number }[];
+  recentUsers?: Pick<User, "_id" | "username" | "email" | "role" | "createdAt">[];
+  queue?: Submission[];
+  submissionCounts?: Partial<Record<SubmissionStatus, number>>;
 }
 
 export interface Category {
@@ -67,4 +86,135 @@ export interface Paginated<T> {
   page: number;
   limit: number;
   totalPages: number;
+}
+
+// ── Developer submissions ─────────────────────────────────────────────
+
+export type SubmissionStatus =
+  | "draft" | "submitted" | "in_review" | "changes_requested" | "approved" | "rejected";
+
+export type CheckStatus = "pass" | "warn" | "fail" | "info";
+
+export interface CheckItem {
+  id: string;
+  label: string;
+  status: CheckStatus;
+  message: string;
+}
+
+export interface SubmissionBuild {
+  folder: string;
+  entry: string;
+  url: string;
+  originalName: string;
+  sizeBytes: number;
+  fileCount: number;
+  uploadedAt: string;
+  checks: CheckItem[];
+  checkStatus: "pass" | "warn" | "fail";
+}
+
+export interface QaLogEntry {
+  kind: string;
+  message: string;
+  t?: number;
+}
+
+export interface QaReport {
+  buildFolder: string;
+  status: "pass" | "warn" | "fail";
+  testedAt: string;
+  device: string;
+  loadTimeMs?: number;
+  readyTimeMs?: number;
+  avgFps?: number;
+  peakMemoryMb?: number;
+  jsErrors: number;
+  resourceErrors: number;
+  consoleErrors: number;
+  bridgeDetected: boolean;
+  gameReadySignal: boolean;
+  adCalls: string[];
+  canvasCount: number;
+  log: QaLogEntry[];
+  findings: CheckItem[];
+}
+
+/** Raw measurements the QA tool sends; the server scores them. */
+export interface QaRun {
+  buildFolder: string;
+  device: string;
+  loaded: boolean;
+  loadTimeMs?: number;
+  readyTimeMs?: number;
+  avgFps?: number;
+  peakMemoryMb?: number;
+  jsErrors: number;
+  resourceErrors: number;
+  consoleErrors: number;
+  bridgeDetected: boolean;
+  gameReadySignal: boolean;
+  adCalls: string[];
+  canvasCount: number;
+  log: QaLogEntry[];
+}
+
+export interface SubmissionMessage {
+  _id: string;
+  authorName: string;
+  authorRole: "developer" | "admin" | "system";
+  text: string;
+  createdAt: string;
+}
+
+export interface SubmissionHistory {
+  status: SubmissionStatus;
+  note?: string;
+  at: string;
+}
+
+export interface Submission {
+  _id: string;
+  developer: string | { _id: string; username: string; email?: string; studioName?: string; createdAt?: string };
+  title: string;
+  description: string;
+  instructions: string;
+  engine: string;
+  category: string;
+  tags: string[];
+  thumbnail: string;
+  previewVideo?: string;
+  supportedDevices: string[];
+  languages: string[];
+  orientation: string;
+  features: string[];
+  embedWidth?: number;
+  embedHeight?: number;
+  genders: string[];
+  ageGroups: string[];
+  publisher: string;
+  build?: SubmissionBuild;
+  qa?: QaReport;
+  selfCheck: string[];
+  status: SubmissionStatus;
+  submittedAt?: string;
+  reviewer?: string | { _id: string; username: string };
+  game?: string | { _id: string; slug: string; plays?: number };
+  messages: SubmissionMessage[];
+  history: SubmissionHistory[];
+  blockers?: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DeveloperOptions {
+  engines: string[];
+  devices: string[];
+  orientations: string[];
+  features: string[];
+  selfCheck: { id: string; label: string }[];
+}
+
+export interface SubmissionPage extends Paginated<Submission> {
+  counts: Partial<Record<SubmissionStatus, number>>;
 }

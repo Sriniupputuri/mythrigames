@@ -35,8 +35,9 @@ function HomeContent() {
   const [activeMeta,  setActiveMeta]  = useState<CategoryMeta | undefined>(
     initCategory ? getCategoryMeta(initCategory) : undefined
   );
-  const [games,   setGames]   = useState<Game[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [games,    setGames]    = useState<Game[]>([]);
+  const [loading,  setLoading]  = useState(true);
+  const [allGames, setAllGames] = useState<Game[]>([]);
 
   const dq      = useDebounce(query);
   const mainRef = useRef<HTMLElement>(null);
@@ -67,6 +68,12 @@ function HomeContent() {
   useEffect(() => {
     fetchGames(dq, category, tagFilter);
   }, [dq, category, tagFilter, fetchGames]);
+
+  // Unfiltered catalog for the sitewide "Top free games" / "Exclusive games"
+  // panels, so they stay accurate regardless of what's currently searched/filtered above.
+  useEffect(() => {
+    api.getGames().then(setAllGames).catch(() => setAllGames([]));
+  }, []);
 
   const handleSearch = (q: string) => {
     setQuery(q);
@@ -130,7 +137,7 @@ function HomeContent() {
           <AdSlot slot="0000000003" height={90} placeholderLabel="728 × 90" />
         </div>
 
-        <AboutSection activeMeta={activeMeta} topGames={games} />
+        <AboutSection activeMeta={activeMeta} topGames={games} allGames={allGames} />
 
         <Footer onCategorySelect={handleFooterCategory} />
 

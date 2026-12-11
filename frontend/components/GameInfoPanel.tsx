@@ -1,16 +1,9 @@
 import { Game } from "@/types";
+import { GENDER_OPTIONS, AGE_GROUP_OPTIONS } from "@/data/gameMeta";
 
 interface GameInfoPanelProps {
   game: Game;
 }
-
-// Static placeholders — not yet modeled on Game, wire up once backend exposes them.
-const PUBLISHER = "Mythri Games";
-const MOBILE_COMPAT = "IOS - Android";
-const GENDERS = ["Male", "Female"];
-const AGE_GROUPS = ["Kids", "Teens", "YoungAdults", "Adults", "Seniors"];
-const ACTIVE_GENDER = "Male";
-const ACTIVE_AGE_GROUPS = ["Kids", "Teens", "YoungAdults", "Adults", "Seniors"];
 
 function Tag({ label, active }: { label: string; active: boolean }) {
   return (
@@ -72,10 +65,10 @@ export default function GameInfoPanel({ game }: GameInfoPanelProps) {
       {/* Publisher / mobile compatibility */}
       <div className={`${row} flex flex-wrap items-center gap-x-8 gap-y-2`} style={border}>
         <p className="text-sm" style={{ color: "rgba(255,255,255,0.6)" }}>
-          Published by: <span className="font-bold" style={{ color: "#f97316" }}>{PUBLISHER}</span>
+          Published by: <span className="font-bold" style={{ color: "#f97316" }}>{game.publisher || "Mythri Games"}</span>
         </p>
         <p className="text-sm" style={{ color: "rgba(255,255,255,0.6)" }}>
-          Mobile Web Compatible: <span className="font-bold" style={{ color: "#fff7ed" }}>{MOBILE_COMPAT}</span>
+          Mobile Web Compatible: <span className="font-bold" style={{ color: "#fff7ed" }}>{(game.mobileCompatibility ?? []).join(" - ") || "—"}</span>
         </p>
       </div>
 
@@ -83,14 +76,14 @@ export default function GameInfoPanel({ game }: GameInfoPanelProps) {
       <div className={`${row} flex flex-wrap items-center gap-x-8 gap-y-3`} style={border}>
         <div className="flex items-center gap-2.5">
           <span className="text-sm font-bold" style={{ color: "#fff7ed" }}>Gender</span>
-          {GENDERS.map((g) => (
-            <Tag key={g} label={g} active={g === ACTIVE_GENDER} />
+          {GENDER_OPTIONS.map((g) => (
+            <Tag key={g} label={g} active={(game.genders ?? []).includes(g)} />
           ))}
         </div>
         <div className="flex items-center gap-2.5 flex-wrap">
           <span className="text-sm font-bold" style={{ color: "#fff7ed" }}>Age Group</span>
-          {AGE_GROUPS.map((a) => (
-            <Tag key={a} label={a} active={ACTIVE_AGE_GROUPS.includes(a)} />
+          {AGE_GROUP_OPTIONS.map((a) => (
+            <Tag key={a} label={a} active={(game.ageGroups ?? []).includes(a)} />
           ))}
         </div>
       </div>

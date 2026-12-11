@@ -9,9 +9,47 @@ import gameRoutes     from "./routes/games";
 import userRoutes     from "./routes/users";
 import adminRoutes    from "./routes/admin";
 import categoryRoutes from "./routes/categories";
+import developerRoutes  from "./routes/developer";
+import moderationRoutes from "./routes/moderation";
+import { qaInject } from "./utils/qaInject";
 import { errorHandler } from "./middleware/errorHandler";
 
 const app = express();
+
+// Uploaded images (thumbnails, etc.) and extracted game ZIPs — served as static files.
+// Pre-compressed game builds (e.g. Unity WebGL "*.wasm.br", "*.data.gz") need a
+// Content-Encoding header and the content type of the inner file.
+const INNER_TYPES: Record<string, string> = {
+  ".js": "application/javascript",
+  ".wasm": "application/wasm",
+  ".json": "application/json",
+  ".data": "application/octet-stream",
+  ".unityweb": "application/octet-stream",
+};
+// Registered BEFORE the restrictive API CORS policy below: uploaded games load
+// their own scripts as `crossorigin` modules, so the browser sends an Origin
+// header (the API's own origin, or "null") that the API allow-list rejects.
+// These are public static files sent without credentials, so any origin may read them.
+// The QA tool loads games with ?mythri_qa=1 to get an error reporter injected (see qaInject)
+app.use("/uploads/games", cors(), qaInject);
+app.use(
+  "/uploads",
+  cors(),
+  express.static(path.join(__dirname, "..", "uploads"), {
+    setHeaders: (res, filePath) => {
+      const lower = filePath.toLowerCase();
+      const encoding = lower.endsWith(".br") ? "br" : lower.endsWith(".gz") ? "gzip" : null;
+      if (encoding) {
+        const inner = lower.slice(0, lower.lastIndexOf("."));
+        const ext = path.extname(inner);
+        res.setHeader("Content-Encoding", encoding);
+        res.setHeader("Content-Type", INNER_TYPES[ext] ?? "application/octet-stream");
+      } else if (lower.endsWith(".unityweb")) {
+        res.setHeader("Content-Type", "application/octet-stream");
+      }
+    },
+  })
+);
 
 // Middleware
 // Both http/https localhost:3000 are allowed since Facebook Login requires HTTPS
@@ -30,14 +68,13 @@ app.use(
 );
 app.use(express.json());
 
-// Uploaded images (thumbnails, etc.) — served as static files
-app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
-
 // Routes
 app.use("/api/auth",       authRoutes);
 app.use("/api/games",      gameRoutes);
 app.use("/api/users",      userRoutes);
+app.use("/api/admin/submissions", moderationRoutes); // before /api/admin so it isn't shadowed
 app.use("/api/admin",      adminRoutes);
+app.use("/api/developer",  developerRoutes);
 app.use("/api/categories", categoryRoutes);
 
 app.get("/health", (_req, res) => res.json({ status: "ok" }));

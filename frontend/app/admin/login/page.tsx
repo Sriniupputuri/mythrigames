@@ -29,11 +29,11 @@ export default function AdminLoginPage() {
   return (
     <div
       className="min-h-screen flex items-center justify-center px-4"
-      style={{ background: "#0c0500" }}
+      style={{ background: "var(--p-bg)" }}
     >
       <div
         className="w-full max-w-sm rounded-2xl p-8"
-        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(249,115,22,0.25)" }}
+        style={{ background: "var(--p-subtle)", border: "1px solid rgba(249,115,22,0.25)" }}
       >
         <div className="text-center mb-7">
           <div
@@ -45,10 +45,10 @@ export default function AdminLoginPage() {
                 d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
           </div>
-          <h1 className="text-xl font-extrabold mt-3" style={{ color: "#fff7ed" }}>
+          <h1 className="text-xl font-extrabold mt-3" style={{ color: "var(--p-text)" }}>
             Admin Login
           </h1>
-          <p className="text-sm font-semibold mt-1" style={{ color: "rgba(255,247,237,0.5)" }}>
+          <p className="text-sm font-semibold mt-1" style={{ color: "var(--p-text-3)" }}>
             Restricted access — admin accounts only
           </p>
         </div>
@@ -62,7 +62,7 @@ export default function AdminLoginPage() {
             required
             autoComplete="username"
             className="w-full px-4 py-3 rounded-xl text-sm outline-none"
-            style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "#fff" }}
+            style={{ background: "var(--p-field)", border: "1px solid var(--p-input-border)", color: "var(--p-input-text)" }}
           />
           <input
             type="password"
@@ -72,11 +72,11 @@ export default function AdminLoginPage() {
             required
             autoComplete="current-password"
             className="w-full px-4 py-3 rounded-xl text-sm outline-none"
-            style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "#fff" }}
+            style={{ background: "var(--p-field)", border: "1px solid var(--p-input-border)", color: "var(--p-input-text)" }}
           />
 
           {error && (
-            <p className="text-sm text-center" style={{ color: "#f87171" }}>
+            <p className="text-sm text-center" style={{ color: "var(--p-red)" }}>
               {error}
             </p>
           )}

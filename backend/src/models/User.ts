@@ -14,8 +14,11 @@ export interface IUser extends Document {
   googleId?: string;
   facebookId?: string;
   discordId?: string;
-  role: "user" | "admin";
+  role: "user" | "developer" | "admin";
+  studioName?: string;
   favorites: mongoose.Types.ObjectId[];
+  likedGames: mongoose.Types.ObjectId[];
+  dislikedGames: mongoose.Types.ObjectId[];
   playHistory: IPlayHistoryEntry[];
   comparePassword(candidate: string): Promise<boolean>;
 }
@@ -29,8 +32,12 @@ const UserSchema = new Schema<IUser>(
     googleId:  { type: String, unique: true, sparse: true },
     facebookId:{ type: String, unique: true, sparse: true },
     discordId: { type: String, unique: true, sparse: true },
-    role:      { type: String, enum: ["user", "admin"], default: "user" },
+    role:      { type: String, enum: ["user", "developer", "admin"], default: "user" },
+    // Public publisher name shown on games a developer submits
+    studioName:{ type: String, trim: true, maxlength: 60 },
     favorites: [{ type: Schema.Types.ObjectId, ref: "Game" }],
+    likedGames: [{ type: Schema.Types.ObjectId, ref: "Game" }],
+    dislikedGames: [{ type: Schema.Types.ObjectId, ref: "Game" }],
     playHistory: [
       {
         game:     { type: Schema.Types.ObjectId, ref: "Game", required: true },

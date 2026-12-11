@@ -15,6 +15,14 @@ export interface IGame extends Document {
   featured: boolean;
   plays: number;
   rating: number;
+  likes: number;
+  dislikes: number;
+  publisher: string;
+  mobileCompatibility: string[];
+  genders: string[];
+  ageGroups: string[];
+  developer?: mongoose.Types.ObjectId;
+  submission?: mongoose.Types.ObjectId;
 }
 
 const GameSchema = new Schema<IGame>(
@@ -33,6 +41,15 @@ const GameSchema = new Schema<IGame>(
     featured:    { type: Boolean, default: false },
     plays:       { type: Number, default: 0 },
     rating:      { type: Number, default: 0 },
+    likes:       { type: Number, default: 0 },
+    dislikes:    { type: Number, default: 0 },
+    publisher:   { type: String, default: "Mythri Games", trim: true },
+    mobileCompatibility: { type: [String], default: ["iOS", "Android"] },
+    genders:     { type: [String], default: ["Male", "Female"] },
+    ageGroups:   { type: [String], default: ["Kids", "Teens", "YoungAdults", "Adults", "Seniors"] },
+    // Set when the game was published through the developer submission flow
+    developer:   { type: Schema.Types.ObjectId, ref: "User" },
+    submission:  { type: Schema.Types.ObjectId, ref: "Submission" },
   },
   {
     timestamps: true,

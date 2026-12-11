@@ -74,7 +74,7 @@ export default function AdminGamesPage() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <h1 className="text-2xl font-extrabold" style={{ color: "#fff7ed" }}>Games</h1>
+        <h1 className="text-2xl font-extrabold" style={{ color: "var(--p-text)" }}>Games</h1>
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <input
             type="text"
@@ -82,7 +82,7 @@ export default function AdminGamesPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="px-4 py-2.5 rounded-xl text-sm outline-none flex-1 sm:w-56 sm:flex-initial"
-            style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "#fff" }}
+            style={{ background: "var(--p-field)", border: "1px solid var(--p-input-border)", color: "var(--p-input-text)" }}
           />
           <button
             onClick={openAdd}
@@ -94,18 +94,18 @@ export default function AdminGamesPage() {
         </div>
       </div>
 
-      {error && <p className="text-sm font-semibold" style={{ color: "#f87171" }}>{error}</p>}
+      {error && <p className="text-sm font-semibold" style={{ color: "var(--p-red)" }}>{error}</p>}
 
       <div
-        className="rounded-2xl overflow-hidden"
-        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
+        className="panel-card rounded-2xl overflow-hidden"
+        style={{ background: "var(--p-card)", border: "1px solid var(--p-card-border)", boxShadow: "var(--p-card-shadow)" }}
       >
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
+              <tr style={{ borderBottom: "1px solid var(--p-card-border)" }}>
                 {["", "Title", "Category", "Slug", "Featured", "Rating", "Plays", ""].map((h, i) => (
-                  <th key={i} className="text-left px-4 py-3 font-bold uppercase text-xs tracking-wider" style={{ color: "rgba(255,247,237,0.5)" }}>
+                  <th key={i} className="text-left px-4 py-3 font-bold uppercase text-xs tracking-wider" style={{ color: "var(--p-text-3)" }}>
                     {h}
                   </th>
                 ))}
@@ -113,40 +113,40 @@ export default function AdminGamesPage() {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={8} className="px-4 py-8 text-center" style={{ color: "rgba(255,247,237,0.5)" }}>Loading...</td></tr>
+                <tr><td colSpan={8} className="px-4 py-8 text-center" style={{ color: "var(--p-text-3)" }}>Loading...</td></tr>
               ) : games.length === 0 ? (
-                <tr><td colSpan={8} className="px-4 py-8 text-center" style={{ color: "rgba(255,247,237,0.5)" }}>
+                <tr><td colSpan={8} className="px-4 py-8 text-center" style={{ color: "var(--p-text-3)" }}>
                   {debouncedSearch ? `No games match "${debouncedSearch}".` : "No games yet."}
                 </td></tr>
               ) : (
                 games.map((game) => {
                   const id = game._id ?? game.id ?? game.slug;
                   return (
-                    <tr key={id} style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+                    <tr key={id} style={{ borderBottom: "1px solid var(--p-card-border)" }}>
                       <td className="px-4 py-2.5">
-                        <div className="relative w-12 h-9 rounded-md overflow-hidden shrink-0" style={{ background: "rgba(255,255,255,0.06)" }}>
+                        <div className="relative w-12 h-9 rounded-md overflow-hidden shrink-0" style={{ background: "var(--p-subtle)" }}>
                           {game.thumbnail && (
                             <Image src={game.thumbnail} alt={game.title} fill unoptimized className="object-cover" />
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-2.5 font-bold" style={{ color: "#fff7ed" }}>{game.title}</td>
-                      <td className="px-4 py-2.5" style={{ color: "rgba(255,247,237,0.7)" }}>{game.category}</td>
-                      <td className="px-4 py-2.5 font-mono text-xs" style={{ color: "rgba(255,247,237,0.5)" }}>{game.slug}</td>
+                      <td className="px-4 py-2.5 font-bold" style={{ color: "var(--p-text)" }}>{game.title}</td>
+                      <td className="px-4 py-2.5" style={{ color: "var(--p-text-2)" }}>{game.category}</td>
+                      <td className="px-4 py-2.5 font-mono text-xs" style={{ color: "var(--p-text-3)" }}>{game.slug}</td>
                       <td className="px-4 py-2.5">
                         {game.featured && (
-                          <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(251,191,36,0.2)", color: "#fbbf24" }}>
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(251,191,36,0.2)", color: "var(--p-amber)" }}>
                             Featured
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-2.5" style={{ color: "rgba(255,247,237,0.7)" }}>{game.rating}</td>
-                      <td className="px-4 py-2.5" style={{ color: "rgba(255,247,237,0.7)" }}>{game.plays.toLocaleString()}</td>
+                      <td className="px-4 py-2.5" style={{ color: "var(--p-text-2)" }}>{game.rating}</td>
+                      <td className="px-4 py-2.5" style={{ color: "var(--p-text-2)" }}>{game.plays.toLocaleString()}</td>
                       <td className="px-4 py-2.5 text-right whitespace-nowrap">
                         <button
                           onClick={() => openEdit(game)}
                           className="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer mr-2"
-                          style={{ background: "rgba(255,255,255,0.08)", color: "#fff7ed" }}
+                          style={{ background: "var(--p-field)", color: "var(--p-text)" }}
                         >
                           Edit
                         </button>
@@ -154,7 +154,7 @@ export default function AdminGamesPage() {
                           onClick={() => setConfirmTarget(game)}
                           disabled={deletingId === id}
                           className="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-50"
-                          style={{ background: "rgba(248,113,113,0.15)", color: "#f87171" }}
+                          style={{ background: "rgba(248,113,113,0.15)", color: "var(--p-red)" }}
                         >
                           {deletingId === id ? "..." : "Delete"}
                         </button>

@@ -71,7 +71,7 @@ export default function AdminCategoriesPage() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <h1 className="text-2xl font-extrabold" style={{ color: "#fff7ed" }}>Categories</h1>
+        <h1 className="text-2xl font-extrabold" style={{ color: "var(--p-text)" }}>Categories</h1>
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <input
             type="text"
@@ -79,7 +79,7 @@ export default function AdminCategoriesPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="px-4 py-2.5 rounded-xl text-sm outline-none flex-1 sm:w-56 sm:flex-initial"
-            style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "#fff" }}
+            style={{ background: "var(--p-field)", border: "1px solid var(--p-input-border)", color: "var(--p-input-text)" }}
           />
           <button
             onClick={openAdd}
@@ -91,22 +91,22 @@ export default function AdminCategoriesPage() {
         </div>
       </div>
 
-      <p className="text-sm font-medium" style={{ color: "rgba(255,247,237,0.5)" }}>
+      <p className="text-sm font-medium" style={{ color: "var(--p-text-3)" }}>
         These power the filter cards (&quot;Car Games&quot;, &quot;Puzzle Games&quot;, etc.) shown on the homepage.
       </p>
 
-      {error && <p className="text-sm font-semibold" style={{ color: "#f87171" }}>{error}</p>}
+      {error && <p className="text-sm font-semibold" style={{ color: "var(--p-red)" }}>{error}</p>}
 
       <div
-        className="rounded-2xl overflow-hidden"
-        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
+        className="panel-card rounded-2xl overflow-hidden"
+        style={{ background: "var(--p-card)", border: "1px solid var(--p-card-border)", boxShadow: "var(--p-card-shadow)" }}
       >
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
+              <tr style={{ borderBottom: "1px solid var(--p-card-border)" }}>
                 {["", "Label", "Filter", "Section", "Order", ""].map((h, i) => (
-                  <th key={i} className="text-left px-4 py-3 font-bold uppercase text-xs tracking-wider" style={{ color: "rgba(255,247,237,0.5)" }}>
+                  <th key={i} className="text-left px-4 py-3 font-bold uppercase text-xs tracking-wider" style={{ color: "var(--p-text-3)" }}>
                     {h}
                   </th>
                 ))}
@@ -114,32 +114,32 @@ export default function AdminCategoriesPage() {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={6} className="px-4 py-8 text-center" style={{ color: "rgba(255,247,237,0.5)" }}>Loading...</td></tr>
+                <tr><td colSpan={6} className="px-4 py-8 text-center" style={{ color: "var(--p-text-3)" }}>Loading...</td></tr>
               ) : categories.length === 0 ? (
-                <tr><td colSpan={6} className="px-4 py-8 text-center" style={{ color: "rgba(255,247,237,0.5)" }}>
+                <tr><td colSpan={6} className="px-4 py-8 text-center" style={{ color: "var(--p-text-3)" }}>
                   {debouncedSearch ? `No categories match "${debouncedSearch}".` : "No categories yet."}
                 </td></tr>
               ) : (
                 categories.map((category) => {
                   const id = category._id ?? category.id ?? category.label;
                   return (
-                    <tr key={id} style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+                    <tr key={id} style={{ borderBottom: "1px solid var(--p-card-border)" }}>
                       <td className="px-4 py-2.5">
-                        <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: "rgba(255,255,255,0.06)" }}>
+                        <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: "var(--p-subtle)" }}>
                           <Icon icon={category.icon} width={20} height={20} />
                         </div>
                       </td>
-                      <td className="px-4 py-2.5 font-bold" style={{ color: "#fff7ed" }}>{category.label}</td>
-                      <td className="px-4 py-2.5" style={{ color: "rgba(255,247,237,0.7)" }}>
+                      <td className="px-4 py-2.5 font-bold" style={{ color: "var(--p-text)" }}>{category.label}</td>
+                      <td className="px-4 py-2.5" style={{ color: "var(--p-text-2)" }}>
                         {category.filterType === "all" ? "All games" : `${category.filterType}: ${category.filterValue}`}
                       </td>
-                      <td className="px-4 py-2.5 capitalize" style={{ color: "rgba(255,247,237,0.7)" }}>{category.section}</td>
-                      <td className="px-4 py-2.5" style={{ color: "rgba(255,247,237,0.7)" }}>{category.order}</td>
+                      <td className="px-4 py-2.5 capitalize" style={{ color: "var(--p-text-2)" }}>{category.section}</td>
+                      <td className="px-4 py-2.5" style={{ color: "var(--p-text-2)" }}>{category.order}</td>
                       <td className="px-4 py-2.5 text-right whitespace-nowrap">
                         <button
                           onClick={() => openEdit(category)}
                           className="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer mr-2"
-                          style={{ background: "rgba(255,255,255,0.08)", color: "#fff7ed" }}
+                          style={{ background: "var(--p-field)", color: "var(--p-text)" }}
                         >
                           Edit
                         </button>
@@ -147,7 +147,7 @@ export default function AdminCategoriesPage() {
                           onClick={() => setConfirmTarget(category)}
                           disabled={deletingId === id}
                           className="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-50"
-                          style={{ background: "rgba(248,113,113,0.15)", color: "#f87171" }}
+                          style={{ background: "rgba(248,113,113,0.15)", color: "var(--p-red)" }}
                         >
                           {deletingId === id ? "..." : "Delete"}
                         </button>

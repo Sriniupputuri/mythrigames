@@ -1,4 +1,7 @@
-import { Game, User, AuthResponse, AdminStats, Paginated, Category } from "@/types";
+import {
+  Game, User, AuthResponse, AdminStats, Paginated, Category,
+  Submission, SubmissionPage, DeveloperOptions, QaRun,
+} from "@/types";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -65,6 +68,18 @@ export const api = {
   deleteGame: (id: string) =>
     request<{ message: string }>(`/api/games/${id}`, { method: "DELETE" }),
 
+  likeGame: (gameId: string) =>
+    request<{ likes: number; dislikes: number; liked: boolean; disliked: boolean }>(
+      `/api/games/${gameId}/like`,
+      { method: "POST" }
+    ),
+
+  dislikeGame: (gameId: string) =>
+    request<{ likes: number; dislikes: number; liked: boolean; disliked: boolean }>(
+      `/api/games/${gameId}/dislike`,
+      { method: "POST" }
+    ),
+
   // Categories
   getCategories: () => request<Category[]>("/api/categories"),
 
@@ -120,7 +135,7 @@ export const api = {
     return request<Paginated<User>>(`/api/admin/users?${qs.toString()}`);
   },
 
-  updateUserRole: (userId: string, role: "user" | "admin") =>
+  updateUserRole: (userId: string, role: "user" | "developer" | "admin") =>
     request<User>(`/api/admin/users/${userId}/role`, {
       method: "PATCH",
       body: JSON.stringify({ role }),
@@ -141,4 +156,91 @@ export const api = {
     }
     return res.json();
   },
+
+  uploadGameZip: (file: File, onProgress?: (percent: number) => void) =>
+    uploadWithProgress<{ url: string }>("/api/admin/upload-game", "game", file, onProgress),
+
+  // ── Developer portal ──────────────────────────────────────────────
+  developerOptions: () => request<DeveloperOptions>("/api/developer/options"),
+
+  becomeDeveloper: (studioName: string) =>
+    request<User>("/api/developer/become", { method: "POST", body: JSON.stringify({ studioName }) }),
+
+  developerUploadImage: (file: File) =>
+    uploadWithProgress<{ url: string }>("/api/developer/upload-image", "image", file),
+
+  mySubmissions: () => request<Submission[]>("/api/developer/submissions"),
+
+  createSubmission: (body: Partial<Submission>) =>
+    request<Submission>("/api/developer/submissions", { method: "POST", body: JSON.stringify(body) }),
+
+  getSubmission: (id: string) => request<Submission>(`/api/developer/submissions/${id}`),
+
+  updateSubmission: (id: string, body: Partial<Submission>) =>
+    request<Submission>(`/api/developer/submissions/${id}`, { method: "PUT", body: JSON.stringify(body) }),
+
+  deleteSubmission: (id: string) =>
+    request<{ message: string }>(`/api/developer/submissions/${id}`, { method: "DELETE" }),
+
+  uploadSubmissionBuild: (id: string, file: File, onProgress?: (percent: number) => void) =>
+    uploadWithProgress<Submission>(`/api/developer/submissions/${id}/build`, "game", file, onProgress),
+
+  recheckSubmission: (id: string) =>
+    request<Submission>(`/api/developer/submissions/${id}/recheck`, { method: "POST" }),
+
+  saveQaRun: (id: string, run: QaRun) =>
+    request<Submission>(`/api/developer/submissions/${id}/qa`, { method: "POST", body: JSON.stringify(run) }),
+
+  submitSubmission: (id: string, note?: string) =>
+    request<Submission>(`/api/developer/submissions/${id}/submit`, { method: "POST", body: JSON.stringify({ note }) }),
+
+  withdrawSubmission: (id: string) =>
+    request<Submission>(`/api/developer/submissions/${id}/withdraw`, { method: "POST" }),
+
+  sendDeveloperMessage: (id: string, text: string) =>
+    request<Submission>(`/api/developer/submissions/${id}/messages`, { method: "POST", body: JSON.stringify({ text }) }),
+
+  // ── Admin moderation ──────────────────────────────────────────────
+  getAdminSubmissions: (params: { status?: string; page?: number; limit?: number; search?: string }) => {
+    const qs = new URLSearchParams();
+    if (params.status) qs.set("status", params.status);
+    qs.set("page", String(params.page ?? 1));
+    qs.set("limit", String(params.limit ?? 20));
+    if (params.search) qs.set("search", params.search);
+    return request<SubmissionPage>(`/api/admin/submissions?${qs.toString()}`);
+  },
+
+  getAdminSubmission: (id: string) => request<Submission>(`/api/admin/submissions/${id}`),
+
+  moderateSubmission: (
+    id: string,
+    action: "review" | "approve" | "request-changes" | "reject" | "recheck" | "messages",
+    body: Record<string, unknown> = {}
+  ) =>
+    request<Submission>(`/api/admin/submissions/${id}/${action}`, { method: "POST", body: JSON.stringify(body) }),
 };
+
+// Multipart upload via XHR (not fetch) so large uploads can report progress (0–100).
+function uploadWithProgress<T>(
+  path: string, field: string, file: File, onProgress?: (percent: number) => void
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const token = getToken();
+    const formData = new FormData();
+    formData.append(field, file);
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${BASE}${path}`);
+    if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress?.(Math.round((e.loaded / e.total) * 100));
+    };
+    xhr.onload = () => {
+      let body: unknown = {};
+      try { body = JSON.parse(xhr.responseText); } catch { /* non-JSON response */ }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(body as T);
+      else reject(new Error((body as { message?: string }).message ?? `Upload failed (${xhr.status})`));
+    };
+    xhr.onerror = () => reject(new Error("Network error during upload"));
+    xhr.send(formData);
+  });
+}

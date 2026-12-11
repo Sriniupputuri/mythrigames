@@ -36,18 +36,18 @@ export default function ConfirmDialog({
       onClick={(e) => e.target === e.currentTarget && onCancel()}
     >
       <div
-        className="w-full max-w-sm rounded-2xl p-6"
-        style={{ background: "#150900", border: "1px solid rgba(249,115,22,0.3)" }}
+        className="panel-card w-full max-w-sm rounded-2xl p-6"
+        style={{ background: "var(--p-modal)", border: "1px solid rgba(249,115,22,0.3)" }}
       >
-        <h2 className="text-lg font-extrabold mb-2" style={{ color: "#fff7ed" }}>{title}</h2>
-        <p className="text-sm mb-6" style={{ color: "rgba(255,247,237,0.65)" }}>{message}</p>
+        <h2 className="text-lg font-extrabold mb-2" style={{ color: "var(--p-text)" }}>{title}</h2>
+        <p className="text-sm mb-6" style={{ color: "var(--p-text-3)" }}>{message}</p>
         <div className="flex gap-3">
           <button
             type="button"
             onClick={onCancel}
             disabled={loading}
             className="flex-1 py-2.5 rounded-xl text-sm font-bold cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-            style={{ background: "rgba(255,255,255,0.08)", color: "#fff7ed" }}
+            style={{ background: "var(--p-field)", color: "var(--p-text)" }}
           >
             {cancelLabel}
           </button>

@@ -12,7 +12,11 @@ export default function LoginPage() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && user) router.replace("/profile");
+    if (!loading && user) {
+      // ?next=/some/path returns the user where they came from (same-site paths only)
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/profile");
+    }
   }, [loading, user, router]);
 
   return (

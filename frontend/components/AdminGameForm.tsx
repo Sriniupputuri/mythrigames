@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { api } from "@/lib/api";
+import ThemedSelect from "@/components/ThemedSelect";
 import { Game } from "@/types";
 import { CATEGORY_METAS } from "@/data/categoryContent";
+import { GENDER_OPTIONS, AGE_GROUP_OPTIONS, MOBILE_PLATFORM_OPTIONS } from "@/data/gameMeta";
 
 interface Props {
   isOpen: boolean;
@@ -31,15 +33,19 @@ const emptyForm = {
   featured: false,
   rating: 0,
   plays: 0,
+  publisher: "Mythri Games",
+  mobileCompatibility: [...MOBILE_PLATFORM_OPTIONS] as string[],
+  genders: [...GENDER_OPTIONS] as string[],
+  ageGroups: [...AGE_GROUP_OPTIONS] as string[],
 };
 
 const slugify = (s: string) =>
   s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
 const inputStyle = {
-  background: "rgba(255,255,255,0.08)",
-  border: "1px solid rgba(255,255,255,0.15)",
-  color: "#fff",
+  background: "var(--p-field)",
+  border: "1px solid var(--p-input-border)",
+  color: "var(--p-input-text)",
 } as const;
 
 export default function AdminGameForm({ isOpen, onClose, onSaved, editing }: Props) {
@@ -49,8 +55,13 @@ export default function AdminGameForm({ isOpen, onClose, onSaved, editing }: Pro
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [gameMode, setGameMode] = useState<"upload" | "url">("upload");
+  const [zipProgress, setZipProgress] = useState<number | null>(null); // null = idle, 100 = extracting
+  const [zipName, setZipName] = useState("");
   const [mounted, setMounted] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const zipInputRef = useRef<HTMLInputElement>(null);
+  const zipBusy = zipProgress !== null;
 
   useEffect(() => { setMounted(true); }, []);
 
@@ -73,20 +84,35 @@ export default function AdminGameForm({ isOpen, onClose, onSaved, editing }: Pro
         featured: editing.featured,
         rating: editing.rating,
         plays: editing.plays,
+        publisher: editing.publisher || "Mythri Games",
+        mobileCompatibility: editing.mobileCompatibility ?? [...MOBILE_PLATFORM_OPTIONS],
+        genders: editing.genders ?? [...GENDER_OPTIONS],
+        ageGroups: editing.ageGroups ?? [...AGE_GROUP_OPTIONS],
       });
       setSlugTouched(true);
       setThumbnailMode(editing.thumbnail.includes("/uploads/") ? "upload" : "url");
+      setGameMode(editing.embedUrl.includes("/uploads/games/") ? "upload" : "url");
     } else {
       setForm(emptyForm);
       setSlugTouched(false);
       setThumbnailMode("upload");
+      setGameMode("upload");
     }
+    setZipName("");
+    setZipProgress(null);
   }, [isOpen, editing]);
 
   if (!mounted || !isOpen) return null;
 
   const set = <K extends keyof typeof form>(key: K, val: (typeof form)[K]) =>
     setForm((f) => ({ ...f, [key]: val }));
+
+  const toggleListValue = (key: "mobileCompatibility" | "genders" | "ageGroups", value: string) => {
+    setForm((f) => ({
+      ...f,
+      [key]: f[key].includes(value) ? f[key].filter((v) => v !== value) : [...f[key], value],
+    }));
+  };
 
   const handleTitleChange = (val: string) => {
     set("title", val);
@@ -106,12 +132,35 @@ export default function AdminGameForm({ isOpen, onClose, onSaved, editing }: Pro
     }
   };
 
+  const handleZipSelect = async (file: File) => {
+    setError("");
+    if (!file.name.toLowerCase().endsWith(".zip")) {
+      setError("Please choose a .zip file");
+      return;
+    }
+    setZipName(file.name);
+    setZipProgress(0);
+    try {
+      const { url } = await api.uploadGameZip(file, setZipProgress);
+      set("embedUrl", url);
+    } catch (err) {
+      setZipName("");
+      setError(err instanceof Error ? err.message : "Game upload failed");
+    } finally {
+      setZipProgress(null);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
     if (!form.title.trim() || !form.slug.trim() || !form.embedUrl.trim() || !form.category) {
-      setError("Title, slug, embed URL and category are required");
+      setError(
+        gameMode === "upload" && !form.embedUrl.trim()
+          ? "Upload the game ZIP first"
+          : "Title, slug, embed URL and category are required"
+      );
       return;
     }
 
@@ -130,6 +179,10 @@ export default function AdminGameForm({ isOpen, onClose, onSaved, editing }: Pro
       featured: form.featured,
       rating: Number(form.rating) || 0,
       plays: Number(form.plays) || 0,
+      publisher: form.publisher.trim() || "Mythri Games",
+      mobileCompatibility: form.mobileCompatibility,
+      genders: form.genders,
+      ageGroups: form.ageGroups,
     };
 
     setSaving(true);
@@ -153,21 +206,21 @@ export default function AdminGameForm({ isOpen, onClose, onSaved, editing }: Pro
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className="w-full max-w-lg rounded-2xl relative flex flex-col"
+        className="panel-card w-full max-w-lg rounded-2xl relative flex flex-col"
         style={{
-          background: "#150900",
+          background: "var(--p-modal)",
           border: "1px solid rgba(249,115,22,0.3)",
           maxHeight: "min(600px, 85vh)",
         }}
       >
         <div className="flex items-center justify-between px-6 pt-6 pb-4 shrink-0">
-          <h2 className="text-lg font-extrabold" style={{ color: "#fff7ed" }}>
+          <h2 className="text-lg font-extrabold" style={{ color: "var(--p-text)" }}>
             {editing ? "Edit Game" : "Add Game"}
           </h2>
           <button
             onClick={onClose}
             className="p-1 rounded-lg transition-opacity hover:opacity-60 cursor-pointer"
-            style={{ color: "#64748b" }}
+            style={{ color: "var(--p-faint)" }}
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -203,14 +256,84 @@ export default function AdminGameForm({ isOpen, onClose, onSaved, editing }: Pro
             className="w-full px-4 py-2.5 rounded-xl text-sm outline-none resize-none"
             style={inputStyle}
           />
-          <input
-            placeholder="Embed URL (iframe src)"
-            value={form.embedUrl}
-            onChange={(e) => set("embedUrl", e.target.value)}
-            required
-            className="w-full px-4 py-2.5 rounded-xl text-sm outline-none"
-            style={inputStyle}
-          />
+          <div>
+            <p className="text-xs font-bold mb-1.5" style={{ color: "var(--p-text-3)" }}>Game</p>
+            <div className="flex items-center gap-4 mb-2">
+              <label className="flex items-center gap-1.5 text-sm font-semibold cursor-pointer" style={{ color: "var(--p-text)" }}>
+                <input
+                  type="radio"
+                  name="gameMode"
+                  checked={gameMode === "upload"}
+                  onChange={() => setGameMode("upload")}
+                  disabled={zipBusy}
+                  className="w-4 h-4 accent-orange-500"
+                />
+                Upload ZIP
+              </label>
+              <label className="flex items-center gap-1.5 text-sm font-semibold cursor-pointer" style={{ color: "var(--p-text)" }}>
+                <input
+                  type="radio"
+                  name="gameMode"
+                  checked={gameMode === "url"}
+                  onChange={() => setGameMode("url")}
+                  disabled={zipBusy}
+                  className="w-4 h-4 accent-orange-500"
+                />
+                Embed URL
+              </label>
+            </div>
+
+            {gameMode === "url" ? (
+              <input
+                placeholder="Embed URL (iframe src)"
+                value={form.embedUrl}
+                onChange={(e) => set("embedUrl", e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl text-sm outline-none"
+                style={inputStyle}
+              />
+            ) : (
+              <>
+                <input
+                  ref={zipInputRef}
+                  type="file"
+                  accept=".zip,application/zip,application/x-zip-compressed"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleZipSelect(file);
+                    e.target.value = "";
+                  }}
+                />
+                <div
+                  onClick={() => !zipBusy && zipInputRef.current?.click()}
+                  className="w-full rounded-xl px-4 py-4 flex flex-col items-center justify-center gap-1.5 text-center"
+                  style={{ ...inputStyle, borderStyle: "dashed", cursor: zipBusy ? "wait" : "pointer" }}
+                >
+                  <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ color: "var(--p-text-3)" }}>
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
+                  </svg>
+                  <span className="text-sm font-semibold" style={{ color: "var(--p-text-2)" }}>
+                    {zipBusy
+                      ? zipProgress! < 100 ? `Uploading ${zipName}… ${zipProgress}%` : "Extracting game files…"
+                      : form.embedUrl && form.embedUrl.includes("/uploads/games/")
+                        ? `${zipName || "Game uploaded"} ✓ — click to replace`
+                        : "Click to upload game ZIP (must contain index.html, max 200 MB)"}
+                  </span>
+                  {zipBusy && (
+                    <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: "var(--p-subtle-2)" }}>
+                      <div
+                        className="h-full transition-all"
+                        style={{ width: `${zipProgress}%`, background: "linear-gradient(135deg,#f97316,#ea580c)" }}
+                      />
+                    </div>
+                  )}
+                </div>
+                {form.embedUrl && !zipBusy && (
+                  <p className="text-xs mt-1 break-all" style={{ color: "var(--p-faint)" }}>{form.embedUrl}</p>
+                )}
+              </>
+            )}
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <input
               type="number" min={1}
@@ -229,12 +352,12 @@ export default function AdminGameForm({ isOpen, onClose, onSaved, editing }: Pro
               style={inputStyle}
             />
           </div>
-          <p className="text-xs -mt-1.5" style={{ color: "#64748b" }}>
+          <p className="text-xs -mt-1.5" style={{ color: "var(--p-faint)" }}>
             Native resolution of the game (from its embed page). Used to size the player without letterboxing — leave blank to default to 16:9.
           </p>
           <div>
             <div className="flex items-center gap-4 mb-2">
-              <label className="flex items-center gap-1.5 text-sm font-semibold cursor-pointer" style={{ color: "#fff7ed" }}>
+              <label className="flex items-center gap-1.5 text-sm font-semibold cursor-pointer" style={{ color: "var(--p-text)" }}>
                 <input
                   type="radio"
                   name="thumbnailMode"
@@ -244,7 +367,7 @@ export default function AdminGameForm({ isOpen, onClose, onSaved, editing }: Pro
                 />
                 Upload
               </label>
-              <label className="flex items-center gap-1.5 text-sm font-semibold cursor-pointer" style={{ color: "#fff7ed" }}>
+              <label className="flex items-center gap-1.5 text-sm font-semibold cursor-pointer" style={{ color: "var(--p-text)" }}>
                 <input
                   type="radio"
                   name="thumbnailMode"
@@ -305,7 +428,7 @@ export default function AdminGameForm({ isOpen, onClose, onSaved, editing }: Pro
                       </button>
                     </>
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center gap-1.5" style={{ color: "rgba(255,255,255,0.5)" }}>
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-1.5" style={{ color: "var(--p-text-3)" }}>
                       <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M14 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                       </svg>
@@ -335,16 +458,7 @@ export default function AdminGameForm({ isOpen, onClose, onSaved, editing }: Pro
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <select
-              value={form.category}
-              onChange={(e) => set("category", e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl text-sm outline-none"
-              style={inputStyle}
-            >
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c} style={{ color: "#000" }}>{c}</option>
-              ))}
-            </select>
+            <ThemedSelect value={form.category} onChange={(v) => set("category", v)} options={CATEGORIES} placeholder="Category" />
             <input
               placeholder="Tags (comma separated)"
               value={form.tags}
@@ -371,7 +485,7 @@ export default function AdminGameForm({ isOpen, onClose, onSaved, editing }: Pro
               className="w-full px-4 py-2.5 rounded-xl text-sm outline-none"
               style={inputStyle}
             />
-            <label className="flex items-center gap-2 text-sm font-semibold cursor-pointer" style={{ color: "#fff7ed" }}>
+            <label className="flex items-center gap-2 text-sm font-semibold cursor-pointer" style={{ color: "var(--p-text)" }}>
               <input
                 type="checkbox"
                 checked={form.featured}
@@ -382,17 +496,44 @@ export default function AdminGameForm({ isOpen, onClose, onSaved, editing }: Pro
             </label>
           </div>
 
+          <input
+            placeholder="Published by"
+            value={form.publisher}
+            onChange={(e) => set("publisher", e.target.value)}
+            className="w-full px-4 py-2.5 rounded-xl text-sm outline-none"
+            style={inputStyle}
+          />
+
+          <CheckboxGroup
+            label="Mobile Web Compatible"
+            options={MOBILE_PLATFORM_OPTIONS}
+            selected={form.mobileCompatibility}
+            onToggle={(v) => toggleListValue("mobileCompatibility", v)}
+          />
+          <CheckboxGroup
+            label="Gender"
+            options={GENDER_OPTIONS}
+            selected={form.genders}
+            onToggle={(v) => toggleListValue("genders", v)}
+          />
+          <CheckboxGroup
+            label="Age Group"
+            options={AGE_GROUP_OPTIONS}
+            selected={form.ageGroups}
+            onToggle={(v) => toggleListValue("ageGroups", v)}
+          />
+
           {error && (
-            <p className="text-sm text-center" style={{ color: "#f87171" }}>{error}</p>
+            <p className="text-sm text-center" style={{ color: "var(--p-red)" }}>{error}</p>
           )}
 
           <button
             type="submit"
-            disabled={saving || uploading}
+            disabled={saving || uploading || zipBusy}
             className="w-full py-3 rounded-xl font-semibold text-sm text-white transition-all mt-2 cursor-pointer disabled:cursor-not-allowed"
             style={{
-              background: saving || uploading ? "#7a3300" : "linear-gradient(135deg,#f97316,#ea580c)",
-              opacity: saving || uploading ? 0.7 : 1,
+              background: saving || uploading || zipBusy ? "#7a3300" : "linear-gradient(135deg,#f97316,#ea580c)",
+              opacity: saving || uploading || zipBusy ? 0.7 : 1,
             }}
           >
             {saving ? "Saving..." : editing ? "Save Changes" : "Add Game"}
@@ -403,4 +544,42 @@ export default function AdminGameForm({ isOpen, onClose, onSaved, editing }: Pro
   );
 
   return createPortal(modal, document.body);
+}
+
+function CheckboxGroup({
+  label,
+  options,
+  selected,
+  onToggle,
+}: {
+  label: string;
+  options: readonly string[];
+  selected: string[];
+  onToggle: (value: string) => void;
+}) {
+  return (
+    <div>
+      <p className="text-xs font-bold mb-1.5" style={{ color: "var(--p-text-3)" }}>{label}</p>
+      <div className="flex flex-wrap gap-2">
+        {options.map((opt) => {
+          const active = selected.includes(opt);
+          return (
+            <button
+              key={opt}
+              type="button"
+              onClick={() => onToggle(opt)}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors"
+              style={
+                active
+                  ? { background: "rgba(249,115,22,0.18)", color: "#f97316", border: "1px solid rgba(249,115,22,0.4)" }
+                  : { background: "var(--p-subtle)", color: "var(--p-text-4)", border: "1px solid var(--p-input-border)" }
+              }
+            >
+              {opt}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
